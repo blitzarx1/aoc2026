@@ -24,24 +24,24 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
-    var top3: [3][]const u8 = std.mem.zeroes([3][]const u8);
+    var min3: [3][]const u8 = std.mem.zeroes([3][]const u8);
     var entries = map.iterator();
     while (entries.next()) |entry| {
         const val = entry.value_ptr.*;
         const key = entry.key_ptr.*;
         
-        for (top3, 0..) |maxKey, i| {
+        for (min3, 0..) |maxKey, i| {
             const minVal = map.get(maxKey) orelse std.math.maxInt(i32);
             
             if (minVal > val) {
-                top3[i] = key;
+                min3[i] = key;
                 print("{d} > {d} -> New top {d} = {s}: {d}\n", .{ val, minVal, i+1, key, val });
 
                 var j = i+1;
                 var oldMaxKey = maxKey;
                 while (j < 3) {
-                    const tmp = top3[j];
-                    top3[j] = oldMaxKey;
+                    const tmp = min3[j];
+                    min3[j] = oldMaxKey;
                     const oldMaxVal = map.get(oldMaxKey) orelse std.math.maxInt(i32);
 
                     if (std.mem.eql(u8, oldMaxKey, "")) break;
@@ -58,7 +58,7 @@ pub fn main(init: std.process.Init) !void {
     }
     
     var result: i32 = 1;
-    for (top3) |key| {
+    for (min3) |key| {
         result *= try std.fmt.parseInt(i32, key, 10);
     }
         
