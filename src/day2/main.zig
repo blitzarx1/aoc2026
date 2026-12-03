@@ -33,12 +33,6 @@ fn dist(start: u8, end: u8) isize {
     };
 }
 
-test "dist" {
-    try expect(dist('v', 'o') == 2);
-    try expect(dist('v', 'v') == colorsCycle.len);
-    try expect(dist('v', '0') == -1);
-}
-
 fn computeTravelDist(path: []const u8) usize {
     var traveledSoFar: isize = 0;
     var start: u8 = initialPos;
@@ -48,13 +42,6 @@ fn computeTravelDist(path: []const u8) usize {
     }
 
     return @intCast(traveledSoFar);
-}
-
-test "computeTravelDist" {
-    try expect(computeTravelDist("obbvb") == 16);
-    try expect(computeTravelDist("roygbv") == 11);
-    try expect(computeTravelDist("vbgyor") == 30);
-    try expect(computeTravelDist("vvvvvv") == 35);
 }
 
 fn getMaxDistIdx(start: u8, options: []const u8) isize {
@@ -69,12 +56,6 @@ fn getMaxDistIdx(start: u8, options: []const u8) isize {
     }
 
     return maxDistIdx;
-}
-
-test "getMaxDistIdx" {
-    try expect(getMaxDistIdx('o', "gb") == 1);
-    try expect(getMaxDistIdx('o', "ygbo") == 3);
-    try expect(getMaxDistIdx('o', "") == -1);
 }
 
 /// Reorders `path` in place and returns it.
@@ -99,6 +80,15 @@ fn getMaxDistPath(path: []u8) []u8 {
     return path;
 }
 
+pub fn main(init: std.process.Init) !void {
+    const rawFileContent = try lib.readInputFile(init, inputPath);
+    defer init.gpa.free(rawFileContent);
+    const input: []u8 = @constCast(std.mem.trim(u8, rawFileContent, " \n"));
+
+    const maximizedPath = getMaxDistPath(input);
+    print("Possible max dist: {d}\n", .{computeTravelDist(maximizedPath)});
+}
+
 test "getMaxDistPath" {
     var t1 = "vrvbvg".*;
     try expect(std.mem.eql(u8, getMaxDistPath(&t1), "rvvvbg"));
@@ -110,11 +100,21 @@ test "getMaxDistPath" {
     try expect(computeTravelDist(getMaxDistPath(&t3)) == 103);
 }
 
-pub fn main(init: std.process.Init) !void {
-    const rawFileContent = try lib.readInputFile(init, inputPath);
-    defer init.gpa.free(rawFileContent);
-    const input: []u8 = @constCast(std.mem.trim(u8, rawFileContent, " \n"));
+test "getMaxDistIdx" {
+    try expect(getMaxDistIdx('o', "gb") == 1);
+    try expect(getMaxDistIdx('o', "ygbo") == 3);
+    try expect(getMaxDistIdx('o', "") == -1);
+}
 
-    const maximizedPath = getMaxDistPath(input);
-    print("Possible max dist: {d}\n", .{computeTravelDist(maximizedPath)});
+test "dist" {
+    try expect(dist('v', 'o') == 2);
+    try expect(dist('v', 'v') == colorsCycle.len);
+    try expect(dist('v', '0') == -1);
+}
+
+test "computeTravelDist" {
+    try expect(computeTravelDist("obbvb") == 16);
+    try expect(computeTravelDist("roygbv") == 11);
+    try expect(computeTravelDist("vbgyor") == 30);
+    try expect(computeTravelDist("vvvvvv") == 35);
 }
